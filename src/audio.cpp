@@ -24,6 +24,9 @@
 #define MA_NO_NODE_GRAPH
 #define MA_NO_THREADING
 #define MA_NO_RUNTIME_LINKING
+// The Win32 VFS loads its seek functions dynamically. Use the wide-capable
+// stdio VFS so libopusfile can seek even with runtime linking disabled.
+#define MA_NO_WIN32_FILEIO
 #define MA_NO_ENCODING
 #define MA_NO_GENERATION
 #include "audio.h"
