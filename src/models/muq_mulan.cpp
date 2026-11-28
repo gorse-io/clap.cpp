@@ -262,11 +262,8 @@ std::vector<float> MuqMulanModel::text(Context &context, const std::vector<int> 
     });
     return std::move(outputs.front().values);
 }
-std::vector<float> MuqMulanModel::waveform_embedding(Context &context, const std::vector<float> &pcm,
-                                                     size_t crop_offset) const {
+std::vector<float> MuqMulanModel::waveform_embedding(Context &context, const std::vector<float> &pcm) const {
     const auto &runtime = context.runtime(this, loader, false);
-    if (crop_offset != 0)
-        throw std::runtime_error("CLAP: crop offsets are unsupported for this model");
     if (pcm.empty() || pcm.size() > (size_t{1} << 28) ||
         !std::all_of(pcm.begin(), pcm.end(), [](float v) { return std::isfinite(v); }))
         throw std::runtime_error("CLAP: MuLan requires finite nonempty waveform of at most 1 GiB");

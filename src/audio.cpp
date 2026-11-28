@@ -162,7 +162,7 @@ void fft(std::vector<std::complex<double>> &a) {
     }
 }
 
-std::vector<float> log_mel(const std::vector<float> &pcm, int sample_rate, size_t crop_offset) {
+std::vector<float> log_mel(const std::vector<float> &pcm, int sample_rate) {
     if (sample_rate != 48000)
         throw std::runtime_error("CLAP: audio must be mono 48000 Hz (resample before inference)");
     if (pcm.empty())
@@ -173,8 +173,6 @@ std::vector<float> log_mel(const std::vector<float> &pcm, int sample_rate, size_
     if (pcm.size() > length)
         throw std::runtime_error("CLAP: audio exceeds the model limit of 480000 samples at 48000 Hz (10 seconds); "
                                  "automatic truncation is unsupported");
-    if (crop_offset != 0)
-        throw std::runtime_error("CLAP: crop offsets are unsupported; crop_offset must be zero");
     std::vector<double> wav(length, 0);
     const size_t repeats = length / pcm.size();
     for (size_t i = 0; i < repeats; ++i)

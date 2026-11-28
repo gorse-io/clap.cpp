@@ -76,7 +76,7 @@ Embedding encode_query(CLAP *model, const SearchOptions &options) {
     if (options.text_requested)
         check(clap_encode_text(model, c_string(options.text), values.data(), values.size()));
     else
-        check(clap_encode_audio_file(model, c_string(options.audio_path), 0, values.data(), values.size()));
+        check(clap_encode_audio_file(model, c_string(options.audio_path), values.data(), values.size()));
     return normalize(values.data(), values.size());
 }
 
@@ -129,7 +129,7 @@ int cmd_search(const SearchOptions &options) {
                 continue;
             const auto path = utf8_path(entry.path());
             std::vector<float> values(static_cast<std::size_t>(clap_projection_dimension(model.get())));
-            const auto status = clap_encode_audio_file(model.get(), c_string(path), 0, values.data(), values.size());
+            const auto status = clap_encode_audio_file(model.get(), c_string(path), values.data(), values.size());
             if (status != CLAP_OK) {
                 if (status != CLAP_ERROR)
                     check(status);

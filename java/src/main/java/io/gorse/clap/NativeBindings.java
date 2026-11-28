@@ -35,9 +35,9 @@ final class NativeBindings {
         void clap_destroy(Pointer model);
         Pointer clap_last_error();
         int clap_encode_text(Pointer model, String text, float[] values, SizeT capacity);
-        int clap_encode_audio(Pointer model, float[] pcm, SizeT samples, int sampleRate, SizeT cropOffset,
+        int clap_encode_audio(Pointer model, float[] pcm, SizeT samples, int sampleRate,
                               float[] values, SizeT capacity);
-        int clap_encode_audio_file(Pointer model, String path, SizeT cropOffset,
+        int clap_encode_audio_file(Pointer model, String path,
                                    float[] values, SizeT capacity);
         int clap_audio_sample_rate(Pointer model);
         int clap_projection_dimension(Pointer model);

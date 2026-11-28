@@ -173,7 +173,7 @@ void embeddings(const httplib::Request &request, httplib::Response &response, CL
                         invalid_request(response, error.what());
                         return;
                     }
-                    check(clap_encode_audio(model, audio.samples.data(), audio.samples.size(), audio.sample_rate, 0,
+                    check(clap_encode_audio(model, audio.samples.data(), audio.samples.size(), audio.sample_rate,
                                             embedding.data(), embedding.size()));
                 }
                 if (embedding.size() != static_cast<std::size_t>(dimensions))

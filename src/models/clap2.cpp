@@ -373,11 +373,8 @@ HostMatrix Clap2Model::patches(const HostMatrix &mel) const {
                 }
     return out;
 }
-std::vector<float> Clap2Model::waveform_embedding(Context &context, const std::vector<float> &pcm,
-                                                  size_t offset) const {
+std::vector<float> Clap2Model::waveform_embedding(Context &context, const std::vector<float> &pcm) const {
     const auto &runtime = context.runtime(this, loader, true);
-    if (offset)
-        throw std::runtime_error("CLAP: CLAP2 processes the complete waveform; crop offsets are unsupported");
     const auto features = frontend(pcm);
     const auto input = patches(features);
     const int time = (features.rows + h.patch - 1) / h.patch;

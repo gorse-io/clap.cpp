@@ -43,7 +43,7 @@ test('CLAP', async (t) => {
 
   const clap = new CLAP(modelPath);
   t.after(() => clap.close());
-  const audioEmbedding = clap.encodeAudio(path.join(__dirname, '..', '..', 'assets', 'dog.wav'), 0);
+  const audioEmbedding = clap.encodeAudio(path.join(__dirname, '..', '..', 'assets', 'dog.wav'));
   const textEmbedding1 = clap.encodeText('Sound of a dog');
   const textEmbedding2 = clap.encodeText('Sound of vaccum cleaner');
 

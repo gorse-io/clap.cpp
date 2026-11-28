@@ -15,7 +15,6 @@
  */
 #pragma once
 
-#include <cstddef>
 #include <string>
 
 struct EmbeddingOptions {
@@ -24,8 +23,6 @@ struct EmbeddingOptions {
     std::string device;
     std::string text;
     std::string audio_path;
-    std::size_t crop_offset = 0;
-    bool crop_requested = false;
     bool frames = false;
 };
 

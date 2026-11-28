@@ -47,7 +47,6 @@ Audio resample_audio(const Audio &audio, int sample_rate = 48000);
 // 48 kHz mono float PCM -> [1001, 64] Slaney log-power mel features.
 // HF repeatpad: repeat whole short clips, then zero-pad the remainder.
 // Rejects more than 480000 samples (10 seconds), without truncation.
-// crop_offset is retained for compatibility and must be zero.
-std::vector<float> log_mel(const std::vector<float> &pcm, int sample_rate = 48000, std::size_t crop_offset = 0);
+std::vector<float> log_mel(const std::vector<float> &pcm, int sample_rate = 48000);
 
 } // namespace clap

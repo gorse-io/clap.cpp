@@ -63,7 +63,6 @@ mod ffi {
         pub fn clap_encode_audio_file(
             model: *mut Model,
             path: *const c_char,
-            crop_offset: usize,
             values: *mut f32,
             capacity: usize,
         ) -> Status;
@@ -164,21 +163,19 @@ impl CLAP {
     }
     /// Encode a WAV, MP3, FLAC or Ogg Opus file. Channels are averaged to mono and the
     /// source sample rate is converted internally to the model's input rate.
-    /// `crop_offset` is retained for compatibility and must be zero. CLAP rejects
-    /// audio longer than 10 seconds after resampling, without truncation.
-    pub fn encode_audio(&mut self, p: impl AsRef<Path>, crop_offset: usize) -> Result<Vec<f32>> {
+    /// CLAP rejects audio longer than 10 seconds after resampling, without truncation.
+    pub fn encode_audio(&mut self, p: impl AsRef<Path>) -> Result<Vec<f32>> {
         let s = path(p.as_ref())?;
         let dimension = unsafe { ffi::clap_projection_dimension(self.ptr.as_ptr()) };
         if dimension <= 0 {
             return Err("model projection dimension must be positive".into());
         }
         let mut output = vec![0.0; dimension as usize];
-        // SAFETY: As for encode_text; crop_offset uses C size_t (Rust usize).
+        // SAFETY: As for encode_text, the model, string and output are valid through the call.
         let status = unsafe {
             ffi::clap_encode_audio_file(
                 self.ptr.as_ptr(),
                 s.as_ptr(),
-                crop_offset,
                 output.as_mut_ptr(),
                 output.len(),
             )

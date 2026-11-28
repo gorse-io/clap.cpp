@@ -76,43 +76,32 @@ public final class CLAP implements AutoCloseable {
 
     /** Encode mono PCM already sampled at audioSampleRate(). */
     public synchronized float[] encodeAudio(float[] pcm) {
-        return encodeAudio(pcm, audioSampleRate(), 0);
-    }
-
-    /** Encode mono PCM, resampling from sampleRate if needed, with zero crop offset. */
-    public synchronized float[] encodeAudio(float[] pcm, int sampleRate) {
-        return encodeAudio(pcm, sampleRate, 0);
+        return encodeAudio(pcm, audioSampleRate());
     }
 
     /**
-     * Encode nonempty finite mono PCM. cropOffset is retained for compatibility
-     * and must be zero. CLAP rejects audio over 10 seconds after resampling,
-     * without truncation.
+     * Encode nonempty finite mono PCM, resampling from sampleRate if needed.
+     * CLAP rejects audio over 10 seconds after resampling, without truncation.
      * Do not mutate pcm concurrently with this call.
      */
-    public synchronized float[] encodeAudio(float[] pcm, int sampleRate, long cropOffset) {
+    public synchronized float[] encodeAudio(float[] pcm, int sampleRate) {
         Pointer handle = handle();
         Objects.requireNonNull(pcm, "pcm");
         if (pcm.length == 0) throw new IllegalArgumentException("pcm must not be empty");
         if (sampleRate <= 0) throw new IllegalArgumentException("sampleRate must be positive");
-        NativeBindings.SizeT offset = NativeBindings.checkedSize(cropOffset);
         for (float sample : pcm) {
             if (!Float.isFinite(sample)) throw new IllegalArgumentException("pcm must contain only finite samples");
         }
         return embedding((values, capacity) -> state.api.clap_encode_audio(handle, pcm,
-                NativeBindings.checkedSize(pcm.length), sampleRate, offset, values, capacity), "clap_encode_audio");
+                NativeBindings.checkedSize(pcm.length), sampleRate, values, capacity), "clap_encode_audio");
     }
 
-    /** Decode and encode a WAV/MP3/FLAC/Ogg Opus file with zero crop offset. */
-    public synchronized float[] encodeAudio(Path path) { return encodeAudio(path, 0); }
-
-    /** Decode WAV/MP3/FLAC/Ogg Opus by contents; the same length and zero-offset rules apply. */
-    public synchronized float[] encodeAudio(Path path, long cropOffset) {
+    /** Decode WAV/MP3/FLAC/Ogg Opus by contents; the same length limit applies. */
+    public synchronized float[] encodeAudio(Path path) {
         String filename = pathString(path);
-        NativeBindings.SizeT offset = NativeBindings.checkedSize(cropOffset);
         // Path.toString() is user-controlled and can reentrantly close this model.
         Pointer handle = handle();
-        return embedding((values, capacity) -> state.api.clap_encode_audio_file(handle, filename, offset, values, capacity),
+        return embedding((values, capacity) -> state.api.clap_encode_audio_file(handle, filename, values, capacity),
                 "clap_encode_audio_file");
     }
 

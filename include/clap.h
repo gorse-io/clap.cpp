@@ -113,13 +113,11 @@ CLAP_API clap_status clap_encode_text(CLAP *model, const char *utf8, float *valu
 /* Mono PCM, positive sample rate; automatically resampled. Nonempty finite
  * samples required. CLAP rejects audio exceeding 480000 samples at 48000 Hz
  * (10 seconds) after resampling; it never truncates. Other architectures retain
- * their full-waveform/chunked processing. crop_offset is retained for ABI
- * compatibility and must be zero; nonzero offsets return CLAP_ERROR. */
+ * their full-waveform/chunked processing. */
 CLAP_API clap_status clap_encode_audio(CLAP *model, const float *pcm, size_t sample_count, int sample_rate,
-                                       size_t crop_offset, float *values, size_t capacity);
-/* Decode WAV/MP3/FLAC/Ogg Opus by contents, then encode with the same length/offset rules. */
-CLAP_API clap_status clap_encode_audio_file(CLAP *model, const char *path, size_t crop_offset, float *values,
-                                            size_t capacity);
+                                       float *values, size_t capacity);
+/* Decode WAV/MP3/FLAC/Ogg Opus by contents, then encode with the same length rules. */
+CLAP_API clap_status clap_encode_audio_file(CLAP *model, const char *path, float *values, size_t capacity);
 CLAP_API clap_status clap_get_audio_frames(CLAP *model, const float *pcm, size_t sample_count, int sample_rate,
                                            clap_audio_frames *out);
 /* Read-only properties; return 0 for a NULL model or an unavailable property.
@@ -132,7 +130,7 @@ CLAP_API int clap_projection_dimension(const CLAP *model);
  * projections and requires a bundled MERT frontend. MERT/MERT2/MuQ audio embeddings
  * mean-pool final-layer frames; their frame API returns the unpooled sequence.
  * MuQ-MuLan text is L2-normalized; audio averages normalized 10-second clips
- * without final normalization and exposes no frames or crop offsets. */
+ * without final normalization and exposes no frames. */
 
 #ifdef __cplusplus
 }

@@ -18,10 +18,10 @@ export class CLAP {
   constructor(path: string, threads?: number);
   /** Returns an owned embedding. Text is tokenized internally. */
   encodeText(input: string): Float32Array;
-  /** Mono PCM, automatically resampled. Defaults: 48000 Hz, cropOffset=0 samples. */
-  encodeAudio(pcm: Float32Array, sampleRate?: number, cropOffset?: number): Float32Array;
+  /** Mono PCM, automatically resampled. Default sample rate: 48000 Hz. */
+  encodeAudio(pcm: Float32Array, sampleRate?: number): Float32Array;
   /** Decode WAV/MP3/FLAC/Ogg Opus by contents, downmix and resample internally. */
-  encodeAudio(path: string, cropOffset?: number): Float32Array;
+  encodeAudio(path: string): Float32Array;
   /** Idempotent early release; encoding methods throw after close. */
   close(): void;
 }

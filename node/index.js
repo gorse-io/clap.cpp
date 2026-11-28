@@ -57,10 +57,9 @@ const destroy = lib.func('clap_destroy', 'void', [handle]);
 const projectionDimension = lib.func('clap_projection_dimension', 'int', [handle]);
 const outputs = [koffi.out(koffi.pointer('float')), 'size_t'];
 const text = lib.func('clap_encode_text', 'int', [handle, 'str', ...outputs]);
-const audio = lib.func('clap_encode_audio', 'int', [handle, 'const float *', 'size_t', 'int', 'size_t', ...outputs]);
-const audioFile = lib.func('clap_encode_audio_file', 'int', [handle, 'str', 'size_t', ...outputs]);
+const audio = lib.func('clap_encode_audio', 'int', [handle, 'const float *', 'size_t', 'int', ...outputs]);
+const audioFile = lib.func('clap_encode_audio_file', 'int', [handle, 'str', ...outputs]);
 const maxInt = 2147483647;
-const maxSize = koffi.sizeof('size_t') === 4 ? 4294967295 : Number.MAX_SAFE_INTEGER;
 const typedArrayPrototype = Object.getPrototypeOf(Float32Array.prototype);
 const lengthOf = Function.call.bind(Object.getOwnPropertyDescriptor(typedArrayPrototype, 'length').get);
 const copyInto = Function.call.bind(typedArrayPrototype.set);
@@ -146,19 +145,19 @@ class CLAP {
     return embedding(text, [state.pointer, input]);
   }
 
-  encodeAudio(value, sampleRateOrOffset, cropOffset = 0) {
+  encodeAudio(value, sampleRate = 48000) {
     const state = this.#state;
     if (typeof value === 'string') {
       const filename = string(value, 'path', true);
-      const offset = integer(sampleRateOrOffset === undefined ? 0 : sampleRateOrOffset, 'cropOffset', 0, maxSize);
+      if (arguments.length !== 1) throw new TypeError('file audio accepts only a path');
       if (state.pointer === null) throw new Error('CLAP is closed');
-      return embedding(audioFile, [state.pointer, filename, offset]);
+      return embedding(audioFile, [state.pointer, filename]);
     }
+    if (arguments.length > 2) throw new TypeError('PCM audio accepts only samples and an optional sample rate');
     const pcm = pcmCopy(value);
-    const rate = integer(sampleRateOrOffset === undefined ? 48000 : sampleRateOrOffset, 'sampleRate', 1, maxInt);
-    const offset = integer(cropOffset, 'cropOffset', 0, maxSize);
+    const rate = integer(sampleRate, 'sampleRate', 1, maxInt);
     if (state.pointer === null) throw new Error('CLAP is closed');
-    return embedding(audio, [state.pointer, pcm, lengthOf(pcm), rate, offset]);
+    return embedding(audio, [state.pointer, pcm, lengthOf(pcm), rate]);
   }
 
   close() {
