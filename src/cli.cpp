@@ -57,7 +57,7 @@ int main(int argc, char **argv) {
     input->require_option(1, 1);
     input->add_option("--text", options.text, "One UTF-8 text (output: flat JSON vector)");
     auto *audio_option =
-        input->add_option("-a,--audio", options.audio_path, "WAV, MP3 or FLAC (output: flat JSON vector)")
+        input->add_option("-a,--audio", options.audio_path, "WAV, MP3, FLAC or Ogg Opus (output: flat JSON vector)")
             ->check(CLI::ExistingFile);
     auto *crop_option = embedding
                             ->add_option("--crop-offset", options.crop_offset,
@@ -68,7 +68,8 @@ int main(int argc, char **argv) {
 
     SearchOptions search_options;
     auto *search = app.add_subcommand("search", "Search a directory recursively for similar audio");
-    search->add_option("DIRECTORY", search_options.directory, "Directory of WAV, MP3 and FLAC files")->required();
+    search->add_option("DIRECTORY", search_options.directory, "Directory of WAV, MP3, FLAC and Ogg Opus files")
+        ->required();
     search->add_option("-m,--model", search_options.model_path, "Converted model GGUF")
         ->required()
         ->check(CLI::ExistingFile);
@@ -83,7 +84,8 @@ int main(int argc, char **argv) {
     auto *search_input = search->add_option_group("Input", "Choose one text or audio query");
     search_input->require_option(1, 1);
     auto *search_text = search_input->add_option("--text", search_options.text, "UTF-8 text query");
-    search_input->add_option("--audio", search_options.audio_path, "WAV, MP3 or FLAC query")->check(CLI::ExistingFile);
+    search_input->add_option("--audio", search_options.audio_path, "WAV, MP3, FLAC or Ogg Opus query")
+        ->check(CLI::ExistingFile);
 
     std::string quantize_input;
     std::string quantize_output;

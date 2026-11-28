@@ -115,7 +115,7 @@ CLAP_API clap_status clap_encode_text(CLAP *model, const char *utf8, float *valu
  * a crop in long audio; other models may reject nonzero offsets. */
 CLAP_API clap_status clap_encode_audio(CLAP *model, const float *pcm, size_t sample_count, int sample_rate,
                                        size_t crop_offset, float *values, size_t capacity);
-/* Decode WAV/MP3/FLAC by contents, then encode with the same crop semantics. */
+/* Decode WAV/MP3/FLAC/Ogg Opus by contents, then encode with the same crop semantics. */
 CLAP_API clap_status clap_encode_audio_file(CLAP *model, const char *path, size_t crop_offset, float *values,
                                             size_t capacity);
 CLAP_API clap_status clap_get_audio_frames(CLAP *model, const float *pcm, size_t sample_count, int sample_rate,

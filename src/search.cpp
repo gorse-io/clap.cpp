@@ -85,7 +85,8 @@ bool audio_file(const fs::path &path) {
     for (auto &c : extension)
         if (c >= 'A' && c <= 'Z')
             c = static_cast<char>(c + ('a' - 'A'));
-    return extension == ".wav" || extension == ".mp3" || extension == ".flac";
+    return extension == ".wav" || extension == ".mp3" || extension == ".flac" || extension == ".opus" ||
+           extension == ".ogg";
 }
 
 struct Result {

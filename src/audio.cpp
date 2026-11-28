@@ -17,7 +17,6 @@
 #define NOMINMAX
 #endif
 
-#define MINIAUDIO_IMPLEMENTATION
 // Decode/convert only: no devices, background workers, engine or encoders.
 #define MA_NO_DEVICE_IO
 #define MA_NO_ENGINE
@@ -25,11 +24,17 @@
 #define MA_NO_NODE_GRAPH
 #define MA_NO_THREADING
 #define MA_NO_RUNTIME_LINKING
+// The Win32 VFS loads its seek functions dynamically. Use the wide-capable
+// stdio VFS so libopusfile can seek even with runtime linking disabled.
+#define MA_NO_WIN32_FILEIO
 #define MA_NO_ENCODING
 #define MA_NO_GENERATION
 #include "audio.h"
 
+#define MINIAUDIO_IMPLEMENTATION
 #include "miniaudio.h"
+#undef MINIAUDIO_IMPLEMENTATION
+#include "extras/decoders/libopus/miniaudio_libopus.h"
 
 #include <algorithm>
 #include <cmath>
@@ -39,6 +44,7 @@
 #include <limits>
 #include <memory>
 #include <numbers>
+#include <opusfile.h>
 #include <stdexcept>
 
 namespace clap {
@@ -54,6 +60,13 @@ inline double mel_to_hz(double mel) {
 
 // Bound decoded output to 1 GiB, without trusting frame counts in file headers.
 constexpr size_t kMaxFrames = (size_t{1} << 30) / sizeof(float);
+
+ma_decoder_config decoder_config() {
+    auto config = ma_decoder_config_init(ma_format_f32, 0, 0);
+    config.ppCustomBackendVTables = &ma_decoding_backend_libopus;
+    config.customBackendCount = 1;
+    return config;
+}
 
 Audio read_mono(ma_decoder &decoder, unsigned channels, unsigned sample_rate) {
     if (channels == 0 || channels > 256 || sample_rate == 0 ||
@@ -99,6 +112,17 @@ Audio read_mono(ma_decoder &decoder, unsigned channels, unsigned sample_rate) {
 Audio read_decoder(ma_decoder &decoder) {
     const auto close = [](ma_decoder *value) { ma_decoder_uninit(value); };
     const std::unique_ptr<ma_decoder, decltype(close)> guard(&decoder, close);
+    if (decoder.pBackendVTable == ma_decoding_backend_libopus) {
+        // The converter has one fixed channel count. Do not feed it chained
+        // links with different interleaved frame widths.
+        auto *file = static_cast<OggOpusFile *>(static_cast<ma_libopus *>(decoder.pBackend)->of);
+        if (!op_seekable(file))
+            throw std::runtime_error("Cannot validate an unseekable Opus stream");
+        const int channels = op_channel_count(file, 0);
+        for (int i = 1; i < op_link_count(file); ++i)
+            if (op_channel_count(file, i) != channels)
+                throw std::runtime_error("Changing channel counts in chained Opus streams are unsupported");
+    }
     ma_uint32 channels = 0, sample_rate = 0;
     if (ma_decoder_get_data_format(&decoder, nullptr, &channels, &sample_rate, nullptr, 0) != MA_SUCCESS)
         throw std::runtime_error("Cannot read audio format");
@@ -201,7 +225,7 @@ std::vector<float> log_mel(const std::vector<float> &pcm, int sample_rate, size_
 Audio decode_audio(const std::string &path) {
     // Decode native-rate interleaved float PCM. Keep channels until after the
     // finite-sample check so a bad channel cannot be hidden by downmixing.
-    auto config = ma_decoder_config_init(ma_format_f32, 0, 0);
+    auto config = decoder_config();
     ma_decoder decoder{};
 #ifdef _WIN32
     // Native paths are UTF-8; miniaudio's narrow file API uses the ANSI code page.
@@ -212,16 +236,16 @@ Audio decode_audio(const std::string &path) {
 #endif
     if (init_result == MA_SUCCESS)
         return read_decoder(decoder);
-    throw std::runtime_error("Cannot decode audio (expected WAV, MP3 or FLAC): " + path);
+    throw std::runtime_error("Cannot decode audio (expected WAV, MP3, FLAC or Ogg Opus): " + path);
 }
 
 Audio decode_audio(const void *data, size_t size) {
     if (data == nullptr || size == 0)
         throw std::runtime_error("Empty audio input");
-    auto config = ma_decoder_config_init(ma_format_f32, 0, 0);
+    auto config = decoder_config();
     ma_decoder decoder{};
     if (ma_decoder_init_memory(data, size, &config, &decoder) != MA_SUCCESS)
-        throw std::runtime_error("Cannot decode audio (expected WAV, MP3 or FLAC)");
+        throw std::runtime_error("Cannot decode audio (expected WAV, MP3, FLAC or Ogg Opus)");
     return read_decoder(decoder);
 }
 

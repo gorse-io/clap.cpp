@@ -102,10 +102,10 @@ public final class CLAP implements AutoCloseable {
                 NativeBindings.checkedSize(pcm.length), sampleRate, offset, values, capacity), "clap_encode_audio");
     }
 
-    /** Decode and encode a WAV/MP3/FLAC file with zero crop offset. */
+    /** Decode and encode a WAV/MP3/FLAC/Ogg Opus file with zero crop offset. */
     public synchronized float[] encodeAudio(Path path) { return encodeAudio(path, 0); }
 
-    /** Decode WAV/MP3/FLAC by contents and encode with model-rate crop semantics. */
+    /** Decode WAV/MP3/FLAC/Ogg Opus by contents and encode with model-rate crop semantics. */
     public synchronized float[] encodeAudio(Path path, long cropOffset) {
         String filename = pathString(path);
         NativeBindings.SizeT offset = NativeBindings.checkedSize(cropOffset);

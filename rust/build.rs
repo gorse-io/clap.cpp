@@ -114,6 +114,9 @@ fn main() {
         "thirdparty/json",
         "thirdparty/icu",
         "thirdparty/miniaudio",
+        "thirdparty/opus",
+        "thirdparty/opusfile",
+        "thirdparty/ogg",
     ] {
         println!("cargo:rerun-if-changed={}", root.join(path).display());
     }
