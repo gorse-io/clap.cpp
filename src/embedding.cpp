@@ -60,10 +60,6 @@ int cmd_embedding(const EmbeddingOptions &options) {
         check(clap_create(c_string(options.model_path), &runtime, &handle));
         const std::unique_ptr<CLAP, decltype(&clap_destroy)> model(handle, clap_destroy);
         if (!options.audio_path.empty()) {
-            const int sample_rate = clap_audio_sample_rate(model.get());
-            if (options.crop_requested && sample_rate != 48000) {
-                throw std::runtime_error("--crop-offset requires a CLAP model");
-            }
             if (options.frames) {
                 clap_audio_frames sequence{};
                 check(clap_get_audio_frames(model.get(), decoded.samples.data(), decoded.samples.size(),
@@ -80,7 +76,7 @@ int cmd_embedding(const EmbeddingOptions &options) {
             } else {
                 std::vector<float> values(static_cast<std::size_t>(clap_projection_dimension(model.get())));
                 check(clap_encode_audio(model.get(), decoded.samples.data(), decoded.samples.size(),
-                                        decoded.sample_rate, options.crop_offset, values.data(), values.size()));
+                                        decoded.sample_rate, values.data(), values.size()));
                 std::cout << json(values).dump() << '\n';
             }
         } else {

@@ -247,11 +247,10 @@ std::vector<float> ClapModel::text(Context &context, const std::vector<int> &ids
     return result;
 }
 
-std::vector<float> ClapModel::waveform_embedding(Context &context, const std::vector<float> &pcm,
-                                                 size_t crop_offset) const {
+std::vector<float> ClapModel::waveform_embedding(Context &context, const std::vector<float> &pcm) const {
     if (mel_bins() != 64)
         throw std::runtime_error("CLAP: waveform frontend requires 64 mel bins");
-    return encode_features(context, clap::log_mel(pcm, 48000, crop_offset), 1001);
+    return encode_features(context, clap::log_mel(pcm, 48000), 1001);
 }
 
 std::vector<float> ClapModel::encode_features(Context &context, const std::vector<float> &features, int frames) const {

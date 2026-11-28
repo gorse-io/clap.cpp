@@ -191,15 +191,14 @@ clap_status clap_encode_text(CLAP *model, const char *utf8, float *out, size_t c
         return clap::detail::encode_text(*model, utf8);
     });
 }
-clap_status clap_encode_audio(CLAP *model, const float *pcm, size_t n, int rate, size_t crop, float *out,
-                              size_t capacity) {
+clap_status clap_encode_audio(CLAP *model, const float *pcm, size_t n, int rate, float *out, size_t capacity) {
     return embedding(model, out, capacity,
-                     [&] { return clap::detail::encode_audio(*model, waveform(pcm, n, rate), rate, crop); });
+                     [&] { return clap::detail::encode_audio(*model, waveform(pcm, n, rate), rate); });
 }
-clap_status clap_encode_audio_file(CLAP *model, const char *path, size_t crop, float *out, size_t capacity) {
+clap_status clap_encode_audio_file(CLAP *model, const char *path, float *out, size_t capacity) {
     return embedding(model, out, capacity, [&] {
         require(path && *path, "CLAP: audio path is required");
-        return clap::detail::encode_audio_file(*model, path, crop);
+        return clap::detail::encode_audio_file(*model, path);
     });
 }
 clap_status clap_get_audio_frames(CLAP *model, const float *pcm, size_t n, int rate, clap_audio_frames *out) {

@@ -38,8 +38,7 @@ class ClapModel final : public ModelArchitecture {
     int mel_bins() const override;
     int sample_rate() const override;
     bool is_waveform_encoder() const override;
-    std::vector<float> waveform_embedding(Context &, const std::vector<float> &pcm,
-                                          size_t crop_offset = 0) const override;
+    std::vector<float> waveform_embedding(Context &, const std::vector<float> &pcm) const override;
     bool has_waveform_embeddings() const override { return true; }
 
   private:
@@ -80,7 +79,7 @@ class Clap2Model final : public ModelArchitecture {
     void initialize_context(Context &) const override;
     Clap2Model(const ModelLoader &);
     std::vector<float> text(Context &, const std::vector<int> &) const override;
-    std::vector<float> waveform_embedding(Context &, const std::vector<float> &, size_t = 0) const override;
+    std::vector<float> waveform_embedding(Context &, const std::vector<float> &) const override;
     AudioFrames audio_frames(Context &, const std::vector<float> &) const override;
     TextParameters text_parameters() const override;
     int projection_dimension() const override;
@@ -139,8 +138,7 @@ class Clamp3Model final : public ModelArchitecture {
     Clamp3Model(const ModelLoader &loader);
     ~Clamp3Model() override;
     bool has_waveform_embeddings() const override;
-    std::vector<float> waveform_embedding(Context &, const std::vector<float> &pcm,
-                                          size_t crop_offset = 0) const override;
+    std::vector<float> waveform_embedding(Context &, const std::vector<float> &pcm) const override;
     std::vector<float> text(Context &, const std::vector<int> &ids) const override;
     AudioFrames audio_frames(Context &, const std::vector<float> &pcm) const override;
     TextParameters text_parameters() const override;
@@ -315,8 +313,7 @@ class MuqMulanModel final : public ModelArchitecture {
     MuqMulanModel(const ModelLoader &loader);
     std::vector<float> text(Context &, const std::vector<int> &ids) const override;
     AudioFrames audio_frames(Context &, const std::vector<float> &) const override;
-    std::vector<float> waveform_embedding(Context &, const std::vector<float> &pcm,
-                                          size_t crop_offset = 0) const override;
+    std::vector<float> waveform_embedding(Context &, const std::vector<float> &pcm) const override;
     TextParameters text_parameters() const override;
     int projection_dimension() const override;
     int mel_bins() const override { return 0; }

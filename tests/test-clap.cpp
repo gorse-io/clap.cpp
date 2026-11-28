@@ -86,7 +86,7 @@ TEST(CLAP, AudioTextSimilarity) {
     std::vector<float> audio_embedding(dimension);
     std::vector<float> text_embedding_1(dimension);
     std::vector<float> text_embedding_2(dimension);
-    ASSERT_EQ(clap_encode_audio_file(clap.get(), CLAP_TEST_AUDIO, 0, audio_embedding.data(), audio_embedding.size()),
+    ASSERT_EQ(clap_encode_audio_file(clap.get(), CLAP_TEST_AUDIO, audio_embedding.data(), audio_embedding.size()),
               CLAP_OK)
         << clap_last_error();
     ASSERT_EQ(clap_encode_text(clap.get(), "Sound of a dog", text_embedding_1.data(), text_embedding_1.size()), CLAP_OK)

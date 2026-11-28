@@ -42,10 +42,8 @@ async fn clap() -> Result<(), Box<dyn std::error::Error>> {
             .join("larger_clap_general-q4_k_m.gguf"),
         1,
     )?;
-    let audio_embedding = clap.encode_audio(
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets/dog.wav"),
-        0,
-    )?;
+    let audio_embedding =
+        clap.encode_audio(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets/dog.wav"))?;
     let text_embedding_1 = clap.encode_text("Sound of a dog")?;
     let text_embedding_2 = clap.encode_text("Sound of vaccum cleaner")?;
 

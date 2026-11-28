@@ -108,7 +108,7 @@ class ModelArchitecture {
     // A joint waveform model has a tokenizer and its own clip/embedding pooling.
     virtual bool has_text_encoder() const { return !is_waveform_encoder(); }
     virtual bool has_waveform_embeddings() const { return false; }
-    virtual std::vector<float> waveform_embedding(Context &, const std::vector<float> &, size_t = 0) const {
+    virtual std::vector<float> waveform_embedding(Context &, const std::vector<float> &) const {
         throw std::runtime_error("CLAP: this architecture has no waveform embeddings");
     }
 

@@ -28,7 +28,7 @@ use clap_cpp::CLAP;
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut model = CLAP::new("larger_clap_general-q4_k_m.gguf", 4)?;
     let text_embedding = model.encode_text("Sound of a dog")?;
-    let audio_embedding = model.encode_audio("dog.wav", 0)?;
+    let audio_embedding = model.encode_audio("dog.wav")?;
     Ok(())
 }
 ```

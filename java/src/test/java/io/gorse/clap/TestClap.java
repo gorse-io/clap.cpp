@@ -21,7 +21,7 @@ class TestClap {
         float[] dog;
         float[] vacuum;
         try (CLAP model = new CLAP(modelPath)) {
-            audio = model.encodeAudio(audioPath, 0);
+            audio = model.encodeAudio(audioPath);
             dog = model.encodeText("Sound of a dog");
             vacuum = model.encodeText("Sound of vaccum cleaner");
         }

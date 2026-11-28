@@ -62,7 +62,7 @@ namespace clap::detail {
 // Core-only operations shared by the C entry points. Upper layers use clap.h.
 std::vector<int> tokenize(const CLAP &, const std::string &utf8, size_t max_length);
 std::vector<float> encode_text(CLAP &, const std::string &utf8);
-std::vector<float> encode_audio(CLAP &, const std::vector<float> &pcm, int sample_rate, size_t crop_offset);
-std::vector<float> encode_audio_file(CLAP &, const std::string &path, size_t crop_offset);
+std::vector<float> encode_audio(CLAP &, const std::vector<float> &pcm, int sample_rate);
+std::vector<float> encode_audio_file(CLAP &, const std::string &path);
 AudioFrames audio_frames(CLAP &, const std::vector<float> &pcm, int sample_rate);
 } // namespace clap::detail

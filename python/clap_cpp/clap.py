@@ -69,8 +69,8 @@ _bind("clap_available_devices", C.c_int, C.POINTER(C.POINTER(_Device)), C.POINTE
 _bind("clap_free_devices", None, C.POINTER(_Device), _Size)
 _bind("clap_free_audio_frames", None, C.POINTER(_Frames))
 _bind("clap_encode_text", C.c_int, _Handle, C.c_char_p, _Floats, _Size)
-_bind("clap_encode_audio", C.c_int, _Handle, _Floats, _Size, C.c_int, _Size, _Floats, _Size)
-_bind("clap_encode_audio_file", C.c_int, _Handle, C.c_char_p, _Size, _Floats, _Size)
+_bind("clap_encode_audio", C.c_int, _Handle, _Floats, _Size, C.c_int, _Floats, _Size)
+_bind("clap_encode_audio_file", C.c_int, _Handle, C.c_char_p, _Floats, _Size)
 _bind("clap_get_audio_frames", C.c_int, _Handle, _Floats, _Size, C.c_int, C.POINTER(_Frames))
 _bind("clap_audio_sample_rate", C.c_int, _Handle)
 _bind("clap_projection_dimension", C.c_int, _Handle)
@@ -99,7 +99,6 @@ def _integer(value, name, minimum=0, maximum=(1 << (C.sizeof(C.c_int) * 8 - 1)) 
     return result
 
 
-_SIZE_MAX = (1 << (C.sizeof(_Size) * 8)) - 1
 
 
 def _string(value):
@@ -197,10 +196,8 @@ class CLAP:
         return self._buffer(self._native.clap_encode_text, _string(text))
 
     def encode_audio(self, *args, **kwargs):
-        # Preserve both pybind overloads, including keyword names and the file
-        # overload's second positional crop_offset (not PCM sample_rate).
-        if len(args) > 3:
-            raise TypeError("encode_audio accepts at most three positional arguments")
+        if len(args) > 2:
+            raise TypeError("encode_audio accepts at most two positional arguments")
         input_kind = None
         if args:
             value = args[0]
@@ -215,21 +212,18 @@ class CLAP:
             if input_kind == "path" and not isinstance(value, (str, os.PathLike)):
                 raise TypeError("path must be str or PathLike[str]")
         is_path = input_kind != "pcm" and isinstance(value, (str, os.PathLike))
-        names = ("crop_offset",) if is_path else ("sample_rate", "crop_offset")
-        if len(args) - 1 > len(names):
-            raise TypeError("too many arguments for file audio")
-        for name, value_arg in zip(names, args[1:]):
-            if name in kwargs:
-                raise TypeError(f"multiple values for {name}")
-            kwargs[name] = value_arg
-        if any(key not in names for key in kwargs):
-            raise TypeError("unexpected encode_audio keyword argument")
-        crop = _integer(kwargs.get("crop_offset", 0), "crop_offset", 0, _SIZE_MAX)
         if is_path:
-            return self._buffer(self._native.clap_encode_audio_file, _path(value), crop)
-        rate = _integer(kwargs.get("sample_rate", 48000), "sample_rate", 1)
+            if len(args) > 1 or kwargs:
+                raise TypeError("file audio accepts only a path")
+            return self._buffer(self._native.clap_encode_audio_file, _path(value))
+        if len(args) == 2 and "sample_rate" in kwargs:
+            raise TypeError("multiple values for sample_rate")
+        rate = args[1] if len(args) == 2 else kwargs.pop("sample_rate", 48000)
+        if kwargs:
+            raise TypeError("unexpected encode_audio keyword argument")
+        rate = _integer(rate, "sample_rate", 1)
         samples = _pcm(value)
-        return self._buffer(self._native.clap_encode_audio, samples, len(samples), rate, crop)
+        return self._buffer(self._native.clap_encode_audio, samples, len(samples), rate)
 
     def audio_frames(self, pcm, sample_rate=48000):
         rate = _integer(sample_rate, "sample_rate", 1)

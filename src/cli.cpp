@@ -59,10 +59,6 @@ int main(int argc, char **argv) {
     auto *audio_option =
         input->add_option("-a,--audio", options.audio_path, "WAV, MP3, FLAC or Ogg Opus (output: flat JSON vector)")
             ->check(CLI::ExistingFile);
-    auto *crop_option = embedding
-                            ->add_option("--crop-offset", options.crop_offset,
-                                         "Sample offset at 48 kHz into CLAP audio longer than ten seconds")
-                            ->check(CLI::NonNegativeNumber);
     embedding->add_flag("--frames", options.frames,
                         "Return final-layer waveform-encoder frames instead of mean pooling");
 
@@ -117,11 +113,8 @@ int main(int argc, char **argv) {
             return 0;
         }
         if (*embedding) {
-            options.crop_requested = crop_option->count() != 0;
-            if (options.crop_requested && !*audio_option)
-                throw std::runtime_error("--crop-offset requires --audio");
-            if (options.frames && (!*audio_option || options.crop_requested))
-                throw std::runtime_error("--frames requires --audio and excludes --crop-offset");
+            if (options.frames && !*audio_option)
+                throw std::runtime_error("--frames requires --audio");
             return cmd_embedding(options);
         }
         if (*search) {

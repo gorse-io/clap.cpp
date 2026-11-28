@@ -63,20 +63,17 @@ std::vector<float> encode_text(CLAP &model, const std::string &utf8) {
     return model.context.model().architecture->text(
         model.context, tokenize(model, utf8, model.context.model().architecture->text_parameters().context_length));
 }
-std::vector<float> encode_audio(CLAP &model, const std::vector<float> &pcm, int sample_rate, size_t crop_offset) {
+std::vector<float> encode_audio(CLAP &model, const std::vector<float> &pcm, int sample_rate) {
     if (model.context.model().architecture->has_waveform_embeddings()) {
         if (sample_rate <= 0)
             throw std::runtime_error("CLAP: audio sample rate must be positive");
         const int target = model.context.model().architecture->sample_rate();
         if (sample_rate == target)
-            return model.context.model().architecture->waveform_embedding(model.context, pcm, crop_offset);
+            return model.context.model().architecture->waveform_embedding(model.context, pcm);
         return model.context.model().architecture->waveform_embedding(
-            model.context, resample_audio({pcm, sample_rate}, target).samples, crop_offset);
+            model.context, resample_audio({pcm, sample_rate}, target).samples);
     }
     if (model.context.model().architecture->is_waveform_encoder()) {
-        if (crop_offset != 0)
-            throw std::runtime_error(
-                "CLAP: waveform encoders process the complete waveform; crop offsets are unsupported");
         const auto sequence = audio_frames(model, pcm, sample_rate);
         std::vector<float> pooled(sequence.dimension);
         for (int frame = 0; frame < sequence.frames; ++frame)
@@ -88,9 +85,9 @@ std::vector<float> encode_audio(CLAP &model, const std::vector<float> &pcm, int 
     throw std::runtime_error("CLAP: this model has no waveform audio encoder");
 }
 
-std::vector<float> encode_audio_file(CLAP &model, const std::string &path, size_t crop_offset) {
+std::vector<float> encode_audio_file(CLAP &model, const std::string &path) {
     const auto audio = decode_audio(path);
-    return encode_audio(model, audio.samples, audio.sample_rate, crop_offset);
+    return encode_audio(model, audio.samples, audio.sample_rate);
 }
 
 AudioFrames audio_frames(CLAP &model, const std::vector<float> &pcm, int sample_rate) {

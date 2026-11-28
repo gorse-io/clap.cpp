@@ -64,10 +64,7 @@ void Clamp3Model::initialize_context(Context &context) const {
 }
 
 bool Clamp3Model::has_waveform_embeddings() const { return frontend != nullptr; }
-std::vector<float> Clamp3Model::waveform_embedding(Context &context, const std::vector<float> &pcm,
-                                                   size_t crop_offset) const {
-    if (crop_offset != 0)
-        throw std::runtime_error("CLAP: crop offsets are unsupported for this model");
+std::vector<float> Clamp3Model::waveform_embedding(Context &context, const std::vector<float> &pcm) const {
     if (!frontend)
         throw std::runtime_error("CLAP: CLaMP3 requires MERT-v1-95M features");
     const auto features = frontend->clamp3_features(context, pcm);
