@@ -7,9 +7,9 @@ function(clap_add_opus)
     set(OPUS_BUILD_SHARED_LIBRARY OFF)
     set(OPUS_BUILD_TESTING OFF)
     if(WIN32 AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(ARM64|arm64|aarch64)$")
-        # Windows ARM64 has NEON; opus's 32-bit __emit runtime probe is not valid here.
-        set(OPUS_MAY_HAVE_NEON OFF)
-        set(OPUS_PRESUME_NEON ON)
+        # The bundled Opus NEON dispatch uses 32-bit __emit probes that do not
+        # compile with ClangCL on Windows ARM64. Build its portable C path.
+        set(OPUS_DISABLE_INTRINSICS ON)
     endif()
     set(INSTALL_DOCS OFF)
     add_subdirectory(thirdparty/ogg EXCLUDE_FROM_ALL)
