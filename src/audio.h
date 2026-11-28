@@ -31,11 +31,11 @@ struct Audio {
     int sample_rate = 0;
 };
 
-// Decode WAV, MP3 or FLAC by contents. Preserves the source sample rate
-// (no resampling); throws on unsupported, empty or invalid audio.
+// Decode WAV, MP3, FLAC or Ogg Opus by contents. Returns native-rate PCM
+// (48 kHz for Opus); throws on unsupported, empty or invalid audio.
 Audio decode_audio(const std::string &path);
 
-// Decode encoded WAV/MP3/FLAC bytes directly; no temporary file is created.
+// Decode the same formats directly from memory; no temporary file is created.
 Audio decode_audio(const void *data, std::size_t size);
 
 // Mono linear resampling with an eighth-order anti-alias low-pass filter.

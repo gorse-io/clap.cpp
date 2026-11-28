@@ -20,7 +20,7 @@ export class CLAP {
   encodeText(input: string): Float32Array;
   /** Mono PCM, automatically resampled. Defaults: 48000 Hz, cropOffset=0 samples. */
   encodeAudio(pcm: Float32Array, sampleRate?: number, cropOffset?: number): Float32Array;
-  /** Decode WAV/MP3/FLAC by contents, downmix and resample internally. */
+  /** Decode WAV/MP3/FLAC/Ogg Opus by contents, downmix and resample internally. */
   encodeAudio(path: string, cropOffset?: number): Float32Array;
   /** Idempotent early release; encoding methods throw after close. */
   close(): void;

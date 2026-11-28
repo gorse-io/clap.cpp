@@ -19,6 +19,13 @@ include = [
     "/thirdparty/json/CMakeLists.txt", "/thirdparty/json/cmake/**",
     "/thirdparty/json/include/**", "/thirdparty/json/nlohmann_json.natvis", "/thirdparty/json/LICENSE.MIT",
     "/thirdparty/miniaudio/miniaudio.h", "/thirdparty/miniaudio/LICENSE", "/thirdparty/icu/LICENSE",
+    "/thirdparty/miniaudio/extras/decoders/libopus/**",
+    "/thirdparty/ogg/CMakeLists.txt", "/thirdparty/ogg/configure.ac", "/thirdparty/ogg/ogg.pc.in",
+    "/thirdparty/ogg/cmake/**", "/thirdparty/ogg/include/**", "/thirdparty/ogg/src/**", "/thirdparty/ogg/COPYING",
+    "/thirdparty/opus/CMakeLists.txt", "/thirdparty/opus/configure.ac", "/thirdparty/opus/*.mk", "/thirdparty/opus/opus.pc.in",
+    "/thirdparty/opus/cmake/**", "/thirdparty/opus/include/**", "/thirdparty/opus/src/**",
+    "/thirdparty/opus/celt/**", "/thirdparty/opus/silk/**", "/thirdparty/opus/dnn/*.h", "/thirdparty/opus/dnn/arm/**", "/thirdparty/opus/COPYING",
+    "/thirdparty/opusfile/src/**", "/thirdparty/opusfile/include/**", "/thirdparty/opusfile/COPYING",
     "/thirdparty/icu/icu4c/source/common/**", "/thirdparty/icu/icu4c/source/i18n/**",
     "/thirdparty/icu/icu4c/source/stubdata/**",
 ]

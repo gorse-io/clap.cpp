@@ -162,7 +162,7 @@ impl CLAP {
         check_status(status)?;
         Ok(output)
     }
-    /// Encode a WAV, MP3 or FLAC file. Channels are averaged to mono and the
+    /// Encode a WAV, MP3, FLAC or Ogg Opus file. Channels are averaged to mono and the
     /// source sample rate is converted internally to the model's input rate.
     /// `crop_offset` counts model-rate samples (normally 0); architectures that
     /// do not support cropping reject nonzero offsets.

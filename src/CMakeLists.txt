@@ -28,10 +28,8 @@ endif()
 target_include_directories(clap
     PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/../include"
     PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
-target_include_directories(clap SYSTEM PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}/../thirdparty/miniaudio")
 target_link_libraries(clap PUBLIC ggml
-    PRIVATE ggml-cpu nlohmann_json::nlohmann_json ICU::uc ICU::i18n)
+    PRIVATE ggml-cpu nlohmann_json::nlohmann_json ICU::uc ICU::i18n clap-audio-deps)
 set_target_properties(clap PROPERTIES CXX_EXTENSIONS OFF)
 if(NOT MSVC)
     target_compile_options(clap PRIVATE -Wall -Wextra -Wpedantic)
