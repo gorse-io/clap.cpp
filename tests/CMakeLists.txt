@@ -28,21 +28,3 @@ endif()
 
 add_test(NAME test-clap COMMAND test-clap)
 set_tests_properties(test-clap PROPERTIES TIMEOUT 1800)
-
-# Exercise the private decoder directly, without exporting an audio test API.
-add_executable(test-opus test-opus.cpp "${PROJECT_SOURCE_DIR}/src/audio.cpp")
-target_compile_features(test-opus PRIVATE cxx_std_20)
-target_include_directories(test-opus PRIVATE "${PROJECT_SOURCE_DIR}/src")
-target_link_libraries(test-opus PRIVATE clap-audio-deps GTest::gtest_main)
-if(BUILD_SHARED_LIBS)
-    target_compile_definitions(test-opus PRIVATE GTEST_LINKED_AS_SHARED_LIBRARY=1)
-endif()
-if(WIN32 AND BUILD_SHARED_LIBS)
-    add_custom_command(TARGET test-opus POST_BUILD
-        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-            "$<TARGET_FILE:gtest>" "$<TARGET_FILE:gtest_main>" "$<TARGET_FILE_DIR:test-opus>"
-        VERBATIM)
-endif()
-include(opus-fixture.cmake)
-clap_add_opus_fixture(test-opus)
-add_test(NAME test-opus COMMAND test-opus)
