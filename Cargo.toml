@@ -22,7 +22,7 @@ include = [
     "/thirdparty/miniaudio/extras/decoders/libopus/**",
     "/thirdparty/ogg/CMakeLists.txt", "/thirdparty/ogg/configure.ac", "/thirdparty/ogg/ogg.pc.in",
     "/thirdparty/ogg/cmake/**", "/thirdparty/ogg/include/**", "/thirdparty/ogg/src/**", "/thirdparty/ogg/COPYING",
-    "/thirdparty/opus/CMakeLists.txt", "/thirdparty/opus/configure.ac", "/thirdparty/opus/*.mk", "/thirdparty/opus/opus.pc.in",
+    "/thirdparty/opus/CMakeLists.txt", "/thirdparty/opus/Makefile.am", "/thirdparty/opus/configure.ac", "/thirdparty/opus/*.mk", "/thirdparty/opus/opus.pc.in",
     "/thirdparty/opus/cmake/**", "/thirdparty/opus/include/**", "/thirdparty/opus/src/**",
     "/thirdparty/opus/celt/**", "/thirdparty/opus/silk/**", "/thirdparty/opus/dnn/*.h", "/thirdparty/opus/dnn/arm/**", "/thirdparty/opus/COPYING",
     "/thirdparty/opusfile/src/**", "/thirdparty/opusfile/include/**", "/thirdparty/opusfile/COPYING",
