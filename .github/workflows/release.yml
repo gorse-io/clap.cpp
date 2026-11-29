@@ -953,10 +953,9 @@ jobs:
           submodules: recursive
       - name: Install cross-compilation tools
         if: matrix.target != ''
-        uses: awalsh128/cache-apt-pkgs-action@v1.6.3
-        with:
-          packages: gcc-14-${{ matrix.target }}-linux-gnu g++-14-${{ matrix.target }}-linux-gnu
-          version: cross-${{ matrix.os }}-${{ matrix.target }}-gcc14-v1
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-14-${{ matrix.target }}-linux-gnu g++-14-${{ matrix.target }}-linux-gnu
       - name: Configure
         run: cmake --preset ${{ matrix.preset }}
       - name: Build
