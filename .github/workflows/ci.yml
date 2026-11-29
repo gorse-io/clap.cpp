@@ -244,5 +244,4 @@ jobs:
       - name: Test
         run: cargo test --all-targets
       - name: Verify crate package
-        if: matrix.os == 'ubuntu-latest'
         run: cargo package
