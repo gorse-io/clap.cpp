@@ -101,6 +101,23 @@ jobs:
           cmake-args: >-
             -DBUILD_TESTING=ON -DCLAP_BUILD_CLI=ON -DGGML_CCACHE=OFF
             ${{ matrix.os == 'windows-11-arm' && '-DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl' || '' }}
+      - name: Install cross-compilers and QEMU
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-14-riscv64-linux-gnu g++-14-riscv64-linux-gnu gcc-14-loongarch64-linux-gnu g++-14-loongarch64-linux-gnu qemu-user
+      - name: Cross-compile and smoke-test RISC-V CLI
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          cmake --preset linux-riscv64-cpu -B build/riscv64
+          cmake --build build/riscv64 --target clap-cli --parallel
+          qemu-riscv64 build/riscv64/clap --help
+      - name: Cross-compile and smoke-test LoongArch CLI
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          cmake --preset linux-loong64-cpu -B build/loong64
+          cmake --build build/loong64 --target clap-cli --parallel
+          qemu-loongarch64 build/loong64/clap --help
       - name: Test C++
         run: ctest --test-dir build/libraries -C Release --output-on-failure
       - name: Test native installation
