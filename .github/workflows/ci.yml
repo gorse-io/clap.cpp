@@ -94,7 +94,7 @@ jobs:
         with:
           version: v0.18.0
       - name: build-libraries
-        uses: ./.github/actions/build-libraries
+        uses: $/.github/actions/build-libraries
         with:
           target: ${{ matrix.runtime }}
           targets: all
