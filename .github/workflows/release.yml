@@ -1197,7 +1197,10 @@ jobs:
         run: |
           # AMD's 25.Q3 Server 2022 installer supplies HIP SDK 6.4.2.
           Invoke-WebRequest -Uri 'https://download.amd.com/developer/eula/rocm-hub/AMD-Software-PRO-Edition-25.Q3-WinSvr2022-For-HIP.exe' -OutFile "$env:RUNNER_TEMP/hip-sdk.exe"
-          Start-Process "$env:RUNNER_TEMP/hip-sdk.exe" -ArgumentList '-install' -NoNewWindow -Wait
+          $installer = Start-Process "$env:RUNNER_TEMP/hip-sdk.exe" -ArgumentList '-install' -NoNewWindow -Wait -PassThru
+          if ($installer.ExitCode -ne 0) {
+            throw "HIP SDK installer exited with code $($installer.ExitCode)"
+          }
           'ROCM_PATH=C:/Program Files/AMD/ROCm/6.4' | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Set up sccache
         uses: mozilla-actions/sccache-action@v0.0.11
